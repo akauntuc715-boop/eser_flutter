@@ -13,7 +13,9 @@ class SeeAllScreen extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final NavigationController controller = Get.find<NavigationController>();
 
-    controller.sortedProducts.value = List.from(ProductModel.allProducts);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.sortedProducts.value = List.from(ProductModel.allProducts);
+    });
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -34,7 +36,7 @@ class SeeAllScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            onPressed: () => _showSortDialog(context, controller),
+            onPressed: () => _showSortBottomSheet(context, controller),
             icon: Icon(Icons.filter_list_rounded,
                 color: isDark ? Colors.white : Colors.black),
           )
@@ -66,58 +68,107 @@ class SeeAllScreen extends StatelessWidget {
     );
   }
 
-  void _showSortDialog(BuildContext context, NavigationController controller) {
+  void _showSortBottomSheet(BuildContext context, NavigationController controller) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    const Color primaryColor = Color(0xFFCA8385);
 
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title:  Text(
-          'filter'.tr,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.bold),
+    Get.bottomSheet(
+      Container(
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(25),
+            topRight: Radius.circular(25),
+          ),
         ),
-        content: Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Obx(() => CheckboxListTile(
-              title:  Text('low_price'.tr),
-              value: controller.isLowestPrice.value,
-              activeColor: const Color(0xFFCA8385),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              onChanged: (val) {
-                controller.isLowestPrice.value = val!;
-                if (val) controller.isHighestRating.value = false;
-              },
-            )),
-            Obx(() => CheckboxListTile(
-              title:  Text('star'.tr),
-              value: controller.isHighestRating.value,
-              activeColor: const Color(0xFFCA8385),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              onChanged: (val) {
-                controller.isHighestRating.value = val!;
-                if (val) controller.isLowestPrice.value = false;
-              },
-            )),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFCA8385),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: () {
-                  _applySorting(controller);
-                  Get.back();
-                },
-                child:  Text( 'select'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: isDark ? Colors.white24 : Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
               ),
-            )
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Text(
+                'sort_title'.tr,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ),
+            Divider(color: isDark ? Colors.white10 : Colors.grey[100], height: 1),
+
+            Obx(() => _buildSortOption(
+              context,
+              title: 'low_price'.tr,
+              isSelected: controller.isLowestPrice.value,
+              onTap: () {
+                controller.isLowestPrice.value = true;
+                controller.isHighestRating.value = false;
+                _applySorting(controller);
+                Get.back();
+              },
+            )),
+
+            Obx(() => _buildSortOption(
+              context,
+              title: 'star'.tr,
+              isSelected: controller.isHighestRating.value,
+              onTap: () {
+                controller.isHighestRating.value = true;
+                controller.isLowestPrice.value = false;
+                _applySorting(controller);
+                Get.back();
+              },
+            )),
+            const SizedBox(height: 30),
+          ],
+        ),
+      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+    );
+  }
+
+  Widget _buildSortOption(BuildContext context,
+      {required String title, required bool isSelected, required VoidCallback onTap}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const Color primaryColor = Color(0xFFCA8385);
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                color: isDark ? Colors.white70 : Colors.black87,
+              ),
+            ),
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                border: isSelected ? null : Border.all(color: Colors.grey.shade300, width: 1.5),
+                color: isSelected ? primaryColor : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: isSelected
+                  ? const Icon(Icons.check, size: 16, color: Colors.white)
+                  : null,
+            ),
           ],
         ),
       ),
@@ -125,13 +176,15 @@ class SeeAllScreen extends StatelessWidget {
   }
 
   void _applySorting(NavigationController controller) {
+    var list = List<ProductModel>.from(ProductModel.allProducts);
+
     if (controller.isLowestPrice.value) {
-      controller.sortedProducts.sort((a, b) => a.price.compareTo(b.price));
+      list.sort((a, b) => a.price.compareTo(b.price));
     } else if (controller.isHighestRating.value) {
-      controller.sortedProducts.sort((a, b) => b.rating.compareTo(a.rating));
-    } else {
-      controller.sortedProducts.value = List.from(ProductModel.allProducts);
+      list.sort((a, b) => b.rating.compareTo(a.rating));
     }
+
+    controller.sortedProducts.value = list;
   }
 
   Widget _buildProductCard(BuildContext context, ProductModel product) {
@@ -164,7 +217,7 @@ class SeeAllScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(12.0),
                   child: Hero(
-                    tag: "product_${product.id}",
+                    tag: "popular_${product.id}",
                     child: Image.asset(
                       product.ImageUrl,
                       fit: BoxFit.contain,

@@ -9,17 +9,14 @@ class CustomBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final NavigationController navigationController = Get.find<NavigationController>();
 
-    // Temany we häzirki ýagdaýy (Dark/Light) anyklaýarys
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     return Obx(
           () => BottomNavigationBar(
-        // 'Colors.white' deregine temanyň fon reňkini ulanýarys
         backgroundColor: theme.scaffoldBackgroundColor,
         type: BottomNavigationBarType.fixed,
 
-        // Kölegäni aýyryp, has modern görünmegi üçin elevation-y 0 edýäris
         elevation: 0,
 
         showSelectedLabels: false,
@@ -28,10 +25,8 @@ class CustomBottomNavBar extends StatelessWidget {
         currentIndex: navigationController.currentIndex.value,
         onTap: (index) => navigationController.changeIndex(index),
 
-        // Saýlanan ikonyň reňki (Primary color ýa-da reňkli pink)
         selectedItemColor: theme.primaryColor,
 
-        // Saýlanmadyk ikonlaryň reňki
         unselectedItemColor: isDark ? Colors.white38 : Colors.black38,
 
         selectedIconTheme: const IconThemeData(size: 28),
@@ -44,7 +39,7 @@ class CustomBottomNavBar extends StatelessWidget {
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.explore_outlined),
+            icon: Icon(Icons.dashboard),
             activeIcon: Icon(Icons.explore_rounded),
             label: 'Explore',
           ),

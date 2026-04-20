@@ -1,6 +1,7 @@
 import 'package:eser/Screens/product_details_screen.dart';
 import 'package:eser/Screens/product_list_screen.dart';
-import 'package:eser/controller/navigation_controller.dart';
+import 'package:eser/Screens/sort_screen.dart';
+import 'package:eser/controller/sort_controller.dart';
 import 'package:eser/model/product_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -14,7 +15,7 @@ class ExploreScreen extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final double screenWidth = MediaQuery.of(context).size.width;
 
-    final NavigationController controller = Get.find<NavigationController>();
+    final SortController controller = Get.find<SortController>();
 
     return DefaultTabController(
       length: 3,
@@ -38,18 +39,26 @@ class ExploreScreen extends StatelessWidget {
                   ),
                 ),
                 actions: [
-                  // Süzgüç düwmesi
                   IconButton(
-                      onPressed: () => _showSortDialog(context, controller),
+                      onPressed: () async {
+                        final result = await Get.to(() => const SortScreen());
+
+                        if (result != null && result is RangeValues) {
+                          controller.priceRange.value = result;
+                          controller.isFilteredByPrice.value = true;
+                        }
+                      },
                       icon: Icon(Icons.filter_list_rounded,
                           color: isDark ? Colors.white : Colors.black87)
                   ),
-                  // Eger süzgüç işjeň bolsa, ony arassalamak üçin düwme
-                  Obx(() => (controller.isLowestPrice.value || controller.isHighestRating.value)
+                  Obx(() => (controller.isLowestPrice.value ||
+                      controller.isHighestRating.value ||
+                      controller.isFilteredByPrice.value)
                       ? IconButton(
                       onPressed: () {
                         controller.isLowestPrice.value = false;
                         controller.isHighestRating.value = false;
+                        controller.isFilteredByPrice.value = false;
                       },
                       icon: const Icon(Icons.close, color: Colors.red))
                       : const SizedBox.shrink()),
@@ -68,12 +77,12 @@ class ExploreScreen extends StatelessWidget {
             ];
           },
           body: Obx(() {
-            // Eger süzgüçleriň biri saýlanan bolsa, harytlar sanawyny görkezýäris
-            if (controller.isLowestPrice.value || controller.isHighestRating.value) {
+            if (controller.isLowestPrice.value ||
+                controller.isHighestRating.value ||
+                controller.isFilteredByPrice.value) {
               return _buildFilteredProductGrid(controller);
             }
 
-            // Hiç zat saýlanmadyk bolsa, öňki kategoriýalary görkezýäris
             return TabBarView(
               children: [
                 _CategoryGrid(
@@ -96,15 +105,29 @@ class ExploreScreen extends StatelessWidget {
     );
   }
 
-  // Süzülen harytlaryň sanawy (Kategoriýalaryň ýerine çykýan grid)
-  Widget _buildFilteredProductGrid(NavigationController controller) {
-    // Ähli harytlary alýarys we tertipleýäris
+  Widget _buildFilteredProductGrid(SortController controller) {
     List<ProductModel> products = List.from(ProductModel.allProducts);
+
+    if (controller.isFilteredByPrice.value) {
+      products = products.where((p) =>
+      p.price >= controller.priceRange.value.start &&
+          p.price <= controller.priceRange.value.end
+      ).toList();
+    }
 
     if (controller.isLowestPrice.value) {
       products.sort((a, b) => a.price.compareTo(b.price));
     } else if (controller.isHighestRating.value) {
       products.sort((a, b) => b.rating.compareTo(a.rating));
+    }
+
+    if (products.isEmpty) {
+      return Center(
+        child: Text(
+          "no_product_found".tr,
+          style: const TextStyle(fontSize: 16, color: Colors.grey),
+        ),
+      );
     }
 
     return GridView.builder(
@@ -117,68 +140,12 @@ class ExploreScreen extends StatelessWidget {
         childAspectRatio: 0.7,
       ),
       itemBuilder: (context, index) {
-        final product = products[index];
-        // Öňki buildProductCard-yňyzyň logikasyny bärde ulanyp bilersiňiz
-        return _SimpleProductCard(product: product);
+        return _SimpleProductCard(product: products[index]);
       },
-    );
-  }
-
-  void _showSortDialog(BuildContext context, NavigationController controller) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'filter'.tr,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Obx(() => CheckboxListTile(
-              title: Text('low_price'.tr),
-              value: controller.isLowestPrice.value,
-              activeColor: const Color(0xFFCA8385),
-              onChanged: (val) {
-                controller.isLowestPrice.value = val!;
-                if (val) controller.isHighestRating.value = false;
-              },
-            )),
-            Obx(() => CheckboxListTile(
-              title: Text('star'.tr),
-              value: controller.isHighestRating.value,
-              activeColor: const Color(0xFFCA8385),
-              onChanged: (val) {
-                controller.isHighestRating.value = val!;
-                if (val) controller.isLowestPrice.value = false;
-              },
-            )),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 45,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFCA8385),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: () => Get.back(),
-                child: Text('select'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            )
-          ],
-        ),
-      ),
     );
   }
 }
 
-// Haryt kartoçkasy (Dizaynyňyza görä gysgaça taýýarlandy)
 class _SimpleProductCard extends StatelessWidget {
   final ProductModel product;
   const _SimpleProductCard({required this.product});
@@ -189,6 +156,7 @@ class _SimpleProductCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => Get.to(() => ProductDetailsScreen(), arguments: product),
       child: Container(
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: isDark ? Colors.white10 : Colors.white,
           borderRadius: BorderRadius.circular(15),
@@ -197,12 +165,18 @@ class _SimpleProductCard extends StatelessWidget {
         child: Column(
           children: [
             Expanded(child: Image.asset(product.ImageUrl, fit: BoxFit.contain)),
-            Text(product.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-            Text("${product.price} TMT", style: const TextStyle(color: Color(0xFFCA8385))),
+            const SizedBox(height: 8),
+            Text(product.name,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis
+            ),
+            Text("${product.price} TMT", style: const TextStyle(color: Color(0xFFCA8385), fontWeight: FontWeight.bold)),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.star, color: Colors.amber, size: 16),
+                const SizedBox(width: 4),
                 Text(product.rating.toString()),
               ],
             ),
@@ -212,8 +186,6 @@ class _SimpleProductCard extends StatelessWidget {
     );
   }
 }
-
-// Öňki _CategoryGrid we beýlekiler şol durşuna galýar...
 
 class _CategoryGrid extends StatelessWidget {
   final String categoryName;

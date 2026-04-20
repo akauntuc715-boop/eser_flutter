@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:eser/Screens/account/account_screen.dart';
 import 'package:eser/Screens/account/notification_screen.dart';
 import 'package:eser/Screens/product_details_screen.dart';
+import 'package:eser/Screens/search_screen.dart';
 import 'package:eser/Screens/see_all_screen.dart';
 import 'package:eser/Screens/see_all_screen2.dart';
 import 'package:eser/controller/navigation_controller.dart';
@@ -151,23 +152,27 @@ class ShopScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 15),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(15),
-          boxShadow: isDark ? [] : [
-            BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, spreadRadius: 1),
-          ],
-        ),
-        child: TextField(
-          onChanged: (value) => controller.updateSearchText(value),
-          style: TextStyle(color: isDark ? Colors.white : Colors.black),
-          decoration: InputDecoration(
-            hintText: 'search_hint'.tr,
-            hintStyle: TextStyle(color: isDark ? Colors.white38 : Colors.grey[500], fontSize: 14),
-            prefixIcon: const Icon(Icons.search, color: Color(0xFFCA8385), size: 24),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      child: GestureDetector(
+        onTap: () => Get.to(() => const SearchScreen()),
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          decoration: BoxDecoration(
+            color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            boxShadow: isDark ? [] : [
+              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, spreadRadius: 1),
+            ],
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.search, color: Color(0xFFCA8385), size: 24),
+              const SizedBox(width: 10),
+              Text(
+                'search_hint'.tr,
+                style: TextStyle(color: isDark ? Colors.white38 : Colors.grey[500], fontSize: 14),
+              ),
+            ],
           ),
         ),
       ),

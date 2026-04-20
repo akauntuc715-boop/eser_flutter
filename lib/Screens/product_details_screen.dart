@@ -52,20 +52,23 @@ class ProductDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  height: isTablet ? 500 : MediaQuery.of(context).size.height * 0.45,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[50],
-                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(40.0),
-                    child: Hero(
-                      tag: "product_${product.name}",
-                      child: Image.asset(
-                        product.ImageUrl,
-                        fit: BoxFit.contain,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: Container(
+                    height: isTablet ? 500 : MediaQuery.of(context).size.height * 0.45,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[50],
+                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(40.0),
+                      child: Hero(
+                        tag: "product_${product.name}",
+                        child: Image.asset(
+                          product.ImageUrl,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
                   ),
@@ -79,43 +82,63 @@ class ProductDetailsScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              product.name,
-                              style: TextStyle(
-                                fontSize: isTablet ? 32 : 26,
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white : Colors.black87,
-                              ),
-                            ),
-                          ),
-                          const Icon(Icons.star_rounded, color: Colors.amber, size: 26),
-                          Text(
-                            " ${product.rating}",
-                            style: TextStyle(
-                                fontSize: 18,
-                                color: isDark ? Colors.white70 : Colors.black54,
-                                fontWeight: FontWeight.bold
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
+                      // Üst Kısım: Sadece Ürün İsmi
                       Text(
-                        "${product.price} TMT",
-                        style: const TextStyle(
-                          fontSize: 24,
+                        product.name,
+                        style: TextStyle(
+                          fontSize: isTablet ? 32 : 26,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFCA8385),
+                          color: isDark ? Colors.white : Colors.black87,
                         ),
                       ),
+                      const SizedBox(height: 12),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: "${product.price} ",
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark ? Colors.white : Colors.black87,
+                                  ),
+                                ),
+                                const TextSpan(
+                                  text: "TMT ",
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFFCA8385),
+                                  ),
+                                ),
+                                const WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: Icon(Icons.star_rounded, color: Colors.amber, size: 26),
+                                ),
+                                TextSpan(
+                                  text: " ${product.rating}",
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark ? Colors.white70 : Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+
+
+                        ],
+                      ),
+
                       const SizedBox(height: 24),
                       Divider(color: isDark ? Colors.white12 : Colors.grey[200]),
                       const SizedBox(height: 24),
+
                       Text(
                         "description_label".tr,
                         style: TextStyle(
@@ -135,7 +158,7 @@ class ProductDetailsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 120),
                     ],
-                  ),
+                  )
                 ),
               ],
             ),

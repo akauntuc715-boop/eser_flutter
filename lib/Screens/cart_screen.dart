@@ -1,4 +1,6 @@
 import 'package:eser/Screens/buy_otp_screen.dart';
+import 'package:eser/Screens/payment_method.dart';
+import 'package:eser/Screens/product_details_screen.dart';
 import 'package:eser/controller/cart_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -25,6 +27,17 @@ class CartScreen extends StatelessWidget {
         ),
         centerTitle: true,
         automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            onPressed: () {
+              showSearch(
+                context: context,
+                delegate: ProductSearchDelegate(),
+              );
+            },
+            icon: const Icon(Icons.search),
+          )
+        ],
       ),
       body: Obx(() {
         if (cartController.cartItems.isEmpty) {
@@ -120,8 +133,8 @@ class CartScreen extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 22),
-                      onPressed: () => _showDeleteConfirm(context, product, controller),
+                      icon: Icon(Icons.more_vert, color: isDark ? Colors.white70 : Colors.black54, size: 22),
+                      onPressed: () => _showItemOptions(context, product, controller),
                     ),
                   ],
                 ),
@@ -160,6 +173,38 @@ class CartScreen extends StatelessWidget {
             ),
           )
         ],
+      ),
+    );
+  }
+
+  void _showItemOptions(BuildContext context, ProductModel product, CartController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+              title: Text('remove_item'.tr, style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600)),
+              onTap: () {
+                Get.back();
+                _showDeleteConfirm(context, product, controller);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.close, color: isDark ? Colors.white70 : Colors.black54),
+              title: Text('cancel'.tr),
+              onTap: () => Get.back(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -209,6 +254,22 @@ class CartScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
+            Row(
+              children: [
+                Text(
+                  'delivery'.tr,
+                  style: TextStyle(fontSize: 16, color: isDark ? Colors.white70 : Colors.grey[600]),
+                ),
+                const Spacer(),
+                Text(
+                  "free".tr,
+                  style: TextStyle(fontSize: 16, color: Theme.of(context).primaryColor),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            const Divider(color: Colors.grey, thickness: 0.5),
+            const SizedBox(height: 20),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -230,7 +291,7 @@ class CartScreen extends StatelessWidget {
             const SizedBox(height: 20),
 
             ElevatedButton(
-              onPressed: () => Get.to(() => const BuyOtpScreen()),
+              onPressed: () => Get.to(() => const PaymentMethodScreen()),
               style: ElevatedButton.styleFrom(
                 backgroundColor: isDark ? const Color(0xFFCA8385) : const Color(0xFF333333),
                 minimumSize: const Size(double.infinity, 60),
@@ -303,6 +364,79 @@ class CartScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class ProductSearchDelegate extends SearchDelegate {
+  final CartController cartController = Get.find<CartController>();
+
+  @override
+  List<Widget>? buildActions(BuildContext context) {
+    return [
+      IconButton(
+        icon: const Icon(Icons.clear),
+        onPressed: () => query = '',
+      ),
+    ];
+  }
+
+  @override
+  Widget? buildLeading(BuildContext context) {
+    return IconButton(
+      icon: const Icon(Icons.arrow_back),
+      onPressed: () => close(context, null),
+    );
+  }
+
+  @override
+  Widget buildResults(BuildContext context) => _searchLogic(context);
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _searchLogic(context);
+
+  Widget _searchLogic(BuildContext context) {
+    if (query.isEmpty) {
+      return const Center(child: Text("Harydyn adyny yazyn"));
+    }
+
+    final results = cartController.cartItems
+        .where((p) => p.name.toLowerCase().contains(query.toLowerCase()))
+        .toList();
+
+    if (results.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.search_off, size: 80, color: Colors.grey),
+            const SizedBox(height: 16),
+            Text("no_product_found".tr,
+                style: const TextStyle(color: Colors.grey, fontSize: 18)),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      itemCount: results.length,
+      itemBuilder: (context, index) {
+        final product = results[index];
+        return ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+          leading: Hero(
+            tag: "cart_${product.id}",
+            child: Image.asset(product.ImageUrl, width: 50, fit: BoxFit.contain),
+          ),
+          title: Text(product.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+          subtitle: Text("${product.price} TMT", style: const TextStyle(color: Color(0xFFCA8385))),
+          onTap: () {
+            close(context, null);
+            Get.to(() => ProductDetailsScreen(), arguments: product);
+          },
+        );
+      },
     );
   }
 }

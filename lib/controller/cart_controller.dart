@@ -3,11 +3,14 @@ import 'package:get_storage/get_storage.dart';
 import '../model/product_model.dart';
 
 class CartController extends GetxController {
+
   final _box = GetStorage();
   var _cartItems = <ProductModel, int>{}.obs;
 
   List<ProductModel> get cartItems => _cartItems.keys.toList();
   Map<ProductModel, int> get itemCounts => _cartItems;
+
+
 
   @override
   void onInit() {

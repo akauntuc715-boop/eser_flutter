@@ -5,6 +5,7 @@ import 'package:eser/controller/fav_controller.dart';
 import 'package:eser/controller/language_controller.dart';
 import 'package:eser/controller/navigation_controller.dart';
 import 'package:eser/controller/sign_controller.dart';
+import 'package:eser/controller/sort_controller.dart';
 import 'package:eser/controller/theme_controller.dart';
 import 'package:eser/theme.dart';
 import 'package:eser/utils/my_translations.dart';
@@ -28,7 +29,7 @@ void main() async {
   Get.put(CartController());
   Get.put(FavouriteController());
   Get.put(LanguageController());
-
+  Get.put(SortController());
 
 
   runApp(const MyApp());
