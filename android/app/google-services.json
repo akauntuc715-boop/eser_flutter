@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "887931392390",
+    "project_id": "eser-4f153",
+    "storage_bucket": "eser-4f153.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:887931392390:android:5d67bf36875f26c286dc07",
+        "android_client_info": {
+          "package_name": "com.example.eser"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0KedpE_Rt7NjlgGi0fxd6CE9PH12pfTI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
