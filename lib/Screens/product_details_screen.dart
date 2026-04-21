@@ -1,17 +1,40 @@
+import 'package:eser/Screens/comment_screen.dart';
 import 'package:eser/controller/cart_controller.dart';
 import 'package:eser/controller/fav_controller.dart';
+import 'package:eser/controller/comment_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:eser/model/product_model.dart';
 import 'package:get/get.dart';
 
-class ProductDetailsScreen extends StatelessWidget {
+class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final FavouriteController favouriteController = Get.find<FavouriteController>();
-    final ProductModel product = Get.arguments;
+  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+}
 
+class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+  ProductModel? product;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Get.arguments != null && Get.arguments is ProductModel) {
+      product = Get.arguments;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (product == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final FavouriteController favouriteController = Get.find<FavouriteController>();
+    final CommentController commentController = Get.find<CommentController>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -33,9 +56,9 @@ class ProductDetailsScreen extends StatelessWidget {
         ),
         actions: [
           Obx(() {
-            final bool isFav = favouriteController.isFavourite(product);
+            final bool isFav = favouriteController.isFavourite(product!);
             return IconButton(
-              onPressed: () => favouriteController.toggleFavourite(product),
+              onPressed: () => favouriteController.toggleFavourite(product!),
               icon: Icon(
                 isFav ? Icons.favorite : Icons.favorite_outline,
                 color: isFav ? Colors.red : (isDark ? Colors.white : Colors.black),
@@ -64,9 +87,9 @@ class ProductDetailsScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(40.0),
                       child: Hero(
-                        tag: "product_${product.name}",
+                        tag: "product_${product!.name}",
                         child: Image.asset(
-                          product.ImageUrl,
+                          product!.ImageUrl,
                           fit: BoxFit.contain,
                         ),
                       ),
@@ -82,9 +105,8 @@ class ProductDetailsScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Üst Kısım: Sadece Ürün İsmi
                       Text(
-                        product.name,
+                        product!.name,
                         style: TextStyle(
                           fontSize: isTablet ? 32 : 26,
                           fontWeight: FontWeight.bold,
@@ -100,7 +122,7 @@ class ProductDetailsScreen extends StatelessWidget {
                             text: TextSpan(
                               children: [
                                 TextSpan(
-                                  text: "${product.price} ",
+                                  text: "${product!.price} ",
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
@@ -115,30 +137,41 @@ class ProductDetailsScreen extends StatelessWidget {
                                     color: Color(0xFFCA8385),
                                   ),
                                 ),
-                                const WidgetSpan(
-                                  alignment: PlaceholderAlignment.middle,
-                                  child: Icon(Icons.star_rounded, color: Colors.amber, size: 26),
-                                ),
-                                TextSpan(
-                                  text: " ${product.rating}",
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: isDark ? Colors.white70 : Colors.black54,
-                                  ),
-                                ),
                               ],
                             ),
-                          )
-
-
+                          ),
+                          Row(
+                            children: [
+                              const Icon(Icons.star_rounded, color: Colors.amber, size: 26),
+                              Text(
+                                " ${product!.rating}",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark ? Colors.white70 : Colors.black54,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              GestureDetector(
+                                onTap: () => Get.to(() => CommentsScreen(product: product!)),
+                                child: Obx(() {
+                                  int count = commentController.getCommentCount(product!.id.toString());
+                                  return Text(
+                                    "($count syn)",
+                                    style: const TextStyle(
+                                      color: Colors.grey,
+                                      decoration: TextDecoration.underline,
+                                      fontSize: 14,
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
 
                       const SizedBox(height: 24),
-                      Divider(color: isDark ? Colors.white12 : Colors.grey[200]),
-                      const SizedBox(height: 24),
-
                       Text(
                         "description_label".tr,
                         style: TextStyle(
@@ -149,7 +182,7 @@ class ProductDetailsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        product.description,
+                        product!.description,
                         style: TextStyle(
                           color: isDark ? Colors.white60 : Colors.grey[600],
                           height: 1.6,
@@ -158,14 +191,14 @@ class ProductDetailsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 120),
                     ],
-                  )
+                  ),
                 ),
               ],
             ),
           );
         },
       ),
-      bottomNavigationBar: _buildBottomAction(context, product),
+      bottomNavigationBar: _buildBottomAction(context, product!),
     );
   }
 
@@ -191,9 +224,9 @@ class ProductDetailsScreen extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
             elevation: 0,
           ),
-          child:  Text(
+          child: Text(
             "add_to_cart".tr,
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ),
       ),
@@ -204,7 +237,7 @@ class ProductDetailsScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Get.defaultDialog(
-      title:"confirm_add_title".tr,
+      title: "confirm_add_title".tr,
       middleText: "confirm_add_body".trParams({'name': product.name}),
       backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
       titleStyle: TextStyle(fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black),
